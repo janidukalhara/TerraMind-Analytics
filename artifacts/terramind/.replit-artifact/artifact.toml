@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "TerraMind Analytics"
+version = "1.0.0"
+id = "artifacts/terramind"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21323
+
+[services.development]
+run = "pnpm --filter @workspace/terramind run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/terramind", "run", "build" ]
+publicDir = "artifacts/terramind/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21323"
+BASE_PATH = "/"

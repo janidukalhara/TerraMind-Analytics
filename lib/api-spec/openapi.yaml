@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TerraMind Analytics API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: predictions
+    description: Waste prediction operations
+  - name: events
+    description: Scraped event operations
+  - name: dashboard
+    description: Dashboard stats
 paths:
   /healthz:
     get:
@@ -24,6 +30,105 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard-stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      description: Returns aggregated prediction data for dashboard charts
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /predictions:
+    get:
+      operationId: getPredictions
+      tags: [predictions]
+      summary: Get all predictions
+      description: Returns a list of all upcoming waste surge predictions
+      responses:
+        "200":
+          description: List of predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prediction"
+
+  /trigger-analysis:
+    post:
+      operationId: triggerAnalysis
+      tags: [predictions]
+      summary: Trigger AI analysis
+      description: Accepts raw text, runs it through the AI engine, and returns predictions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prediction"
+
+  /events:
+    get:
+      operationId: getEvents
+      tags: [events]
+      summary: Get scraped events
+      description: Returns a list of all scraped events
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScrapedEvent"
+
+  /zone-risk:
+    get:
+      operationId: getZoneRisk
+      tags: [dashboard]
+      summary: Get zone risk summary
+      description: Returns risk levels per zone for the choropleth/zone overview
+      responses:
+        "200":
+          description: Zone risk summary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ZoneRisk"
+
+  /waste-volume-by-type:
+    get:
+      operationId: getWasteVolumeByType
+      tags: [dashboard]
+      summary: Get expected waste volume by type
+      description: Returns aggregated waste volume predictions grouped by waste type
+      responses:
+        "200":
+          description: Waste volume by type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WasteVolumeByType"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +139,137 @@ components:
       required:
         - status
 
+    Prediction:
+      type: object
+      properties:
+        id:
+          type: integer
+        eventId:
+          type: integer
+          nullable: true
+        predictedZone:
+          type: string
+        targetDate:
+          type: string
+        wasteType:
+          type: string
+          enum: [Organic, Plastic, E-Waste]
+        surgePercentage:
+          type: integer
+        modelUsed:
+          type: string
+          enum: [Gemini, BERT_Fallback]
+        confidenceScore:
+          type: number
+        sourceText:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - predictedZone
+        - targetDate
+        - wasteType
+        - surgePercentage
+        - modelUsed
+        - confidenceScore
+        - createdAt
+
+    ScrapedEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        sourceUrl:
+          type: string
+        rawText:
+          type: string
+        datePublished:
+          type: string
+        status:
+          type: string
+          enum: [pending, processed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - sourceUrl
+        - rawText
+        - datePublished
+        - status
+        - createdAt
+
+    DashboardStats:
+      type: object
+      properties:
+        totalPredictions:
+          type: integer
+        highRiskZones:
+          type: integer
+        avgConfidenceScore:
+          type: number
+        criticalAlerts:
+          type: integer
+        geminiUsage:
+          type: integer
+        bertFallbackUsage:
+          type: integer
+        recentPredictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prediction"
+      required:
+        - totalPredictions
+        - highRiskZones
+        - avgConfidenceScore
+        - criticalAlerts
+        - geminiUsage
+        - bertFallbackUsage
+        - recentPredictions
+
+    ZoneRisk:
+      type: object
+      properties:
+        zone:
+          type: string
+        riskLevel:
+          type: string
+          enum: [Low, Medium, High, Critical]
+        surgeCount:
+          type: integer
+        maxSurgePercentage:
+          type: integer
+      required:
+        - zone
+        - riskLevel
+        - surgeCount
+        - maxSurgePercentage
+
+    WasteVolumeByType:
+      type: object
+      properties:
+        wasteType:
+          type: string
+        totalSurgePercentage:
+          type: integer
+        predictionCount:
+          type: integer
+        avgConfidence:
+          type: number
+      required:
+        - wasteType
+        - totalSurgePercentage
+        - predictionCount
+        - avgConfidence
+
+    AnalysisRequest:
+      type: object
+      properties:
+        text:
+          type: string
+        municipalityZone:
+          type: string
+          nullable: true
+      required:
+        - text
