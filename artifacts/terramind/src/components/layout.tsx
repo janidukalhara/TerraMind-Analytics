@@ -3,7 +3,7 @@ import { ShieldAlert, Activity, Database, History, TerminalSquare } from "lucide
 import { cn } from "@/lib/utils";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: Activity },
+  { name: "Dashboard", href: "/dashboard", icon: Activity },
   { name: "AI Test Lab", href: "/test-engine", icon: TerminalSquare },
   { name: "Predictions", href: "/predictions", icon: Database },
   { name: "Events Log", href: "/events", icon: History },

@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout";
 
 // Pages
+import Welcome from "@/pages/welcome";
 import Dashboard from "@/pages/dashboard";
 import TestEngine from "@/pages/test-engine";
 import Predictions from "@/pages/predictions";
@@ -15,15 +16,30 @@ const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/test-engine" component={TestEngine} />
-        <Route path="/predictions" component={Predictions} />
-        <Route path="/events" component={Events} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      <Route path="/" component={Welcome} />
+      <Route path="/dashboard">
+        <Layout>
+          <Dashboard />
+        </Layout>
+      </Route>
+      <Route path="/test-engine">
+        <Layout>
+          <TestEngine />
+        </Layout>
+      </Route>
+      <Route path="/predictions">
+        <Layout>
+          <Predictions />
+        </Layout>
+      </Route>
+      <Route path="/events">
+        <Layout>
+          <Events />
+        </Layout>
+      </Route>
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 
