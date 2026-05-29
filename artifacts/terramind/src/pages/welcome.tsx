@@ -17,9 +17,9 @@ const ZONES = [
 ];
 
 const fadeUp = (delay: number) => ({
-  initial: { opacity: 0, y: 22 },
+  initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as [number,number,number,number] },
+  transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as [number,number,number,number] },
 });
 
 const fadeIn = (delay: number) => ({
@@ -35,22 +35,15 @@ export default function Welcome() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-center select-none bg-black">
 
-      {/* ── Instant dark fallback shown while video loads ── */}
+      {/* Instant dark fallback */}
       <div
         className="absolute inset-0"
-        style={{
-          zIndex: 0,
-          background: "radial-gradient(ellipse at 50% 40%, #071a20 0%, #000 70%)",
-        }}
+        style={{ zIndex: 0, background: "radial-gradient(ellipse at 50% 40%, #071a20 0%, #000 70%)" }}
       />
 
-      {/* ── Video — lazy: preload=none, fade in only when canplay fires ── */}
+      {/* Lazy video — fades in when ready */}
       <motion.video
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="none"
+        autoPlay muted loop playsInline preload="none"
         onCanPlay={() => setVideoReady(true)}
         initial={{ opacity: 0 }}
         animate={{ opacity: videoReady ? 1 : 0 }}
@@ -61,182 +54,117 @@ export default function Welcome() {
         <source src={bgVideo} type="video/mp4" />
       </motion.video>
 
-      {/* ── Dark overlay ── */}
-      <div
-        className="absolute inset-0"
-        style={{
-          zIndex: 2,
-          background:
-            "linear-gradient(to bottom, rgba(0,0,0,0.70) 0%, rgba(0,0,0,0.52) 50%, rgba(0,0,0,0.82) 100%)",
-        }}
-      />
+      {/* Overlay */}
+      <div className="absolute inset-0" style={{ zIndex: 2, background: "linear-gradient(to bottom, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.50) 50%, rgba(0,0,0,0.84) 100%)" }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 3, background: "radial-gradient(ellipse at 50% 38%, rgba(6,182,212,0.09) 0%, transparent 65%)" }} />
 
-      {/* ── Teal glow vignette ── */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          zIndex: 3,
-          background:
-            "radial-gradient(ellipse at 50% 40%, rgba(6,182,212,0.08) 0%, transparent 68%)",
-        }}
-      />
-
-      {/* ── Top status bar ── */}
-      <motion.div
-        {...fadeIn(0.15)}
-        className="absolute top-7 left-8 right-8 flex items-center justify-between"
-        style={{ zIndex: 10 }}
-      >
+      {/* Top bar */}
+      <motion.div {...fadeIn(0.15)} className="absolute top-5 left-4 right-4 sm:top-7 sm:left-8 sm:right-8 flex items-center justify-between" style={{ zIndex: 10 }}>
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-green-400 animate-pulse" />
-          <span className="text-[0.7rem] font-mono text-white/60 uppercase tracking-[0.2em]">
-            All Systems Nominal
-          </span>
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+          <span className="text-[0.62rem] font-mono text-white/55 uppercase tracking-[0.18em]">All Systems Nominal</span>
         </div>
-        <span className="hidden sm:block text-[0.7rem] font-mono text-white/40 tracking-wide">
-          EcoTrace '26 &nbsp;·&nbsp; Smart Landfill Track
-        </span>
+        <span className="hidden sm:block text-[0.65rem] font-mono text-white/35 tracking-wide">EcoTrace '26 · Smart Landfill Track</span>
       </motion.div>
 
-      {/* ── Main content ── */}
-      <div
-        className="relative flex flex-col items-center text-center px-6 max-w-3xl w-full"
-        style={{ zIndex: 10 }}
-      >
+      {/* Main content */}
+      <div className="relative flex flex-col items-center text-center px-4 sm:px-6 max-w-2xl w-full" style={{ zIndex: 10 }}>
 
-        {/* Circle-masked logo */}
+        {/* Circle logo — smaller than before */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.72 }}
+          initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65, delay: 0.1, ease: [0.34, 1.4, 0.64, 1] }}
-          className="mb-5"
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.34, 1.4, 0.64, 1] }}
+          className="mb-4 sm:mb-5"
         >
-          {/* Outer glow ring */}
           <div className="relative flex items-center justify-center">
             <motion.div
               className="absolute rounded-full"
-              style={{
-                width: 180,
-                height: 180,
-                background: "radial-gradient(circle, rgba(6,182,212,0.25) 0%, transparent 70%)",
-              }}
-              animate={{ scale: [1, 1.12, 1], opacity: [0.7, 0.2, 0.7] }}
+              style={{ width: 130, height: 130, background: "radial-gradient(circle, rgba(6,182,212,0.22) 0%, transparent 70%)" }}
+              animate={{ scale: [1, 1.14, 1], opacity: [0.7, 0.15, 0.7] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
             />
-            {/* Circle-clipped logo */}
             <div
               className="relative overflow-hidden"
               style={{
-                width: 160,
-                height: 160,
+                width: 110,
+                height: 110,
                 borderRadius: "50%",
-                border: "2px solid rgba(6,182,212,0.35)",
-                boxShadow: "0 0 32px rgba(6,182,212,0.30), inset 0 0 20px rgba(0,0,0,0.4)",
+                border: "1.5px solid rgba(6,182,212,0.38)",
+                boxShadow: "0 0 24px rgba(6,182,212,0.28), inset 0 0 16px rgba(0,0,0,0.4)",
               }}
             >
-              <img
-                src={logoImg}
-                alt="TerraMind Analytics"
-                className="w-full h-full object-cover"
-                draggable={false}
-                loading="eager"
-              />
+              <img src={logoImg} alt="TerraMind" className="w-full h-full object-cover" draggable={false} loading="eager" />
             </div>
           </div>
         </motion.div>
 
-        {/* Category tag */}
+        {/* Tag */}
         <motion.div {...fadeUp(0.28)}>
-          <span className="inline-block text-[0.65rem] font-mono text-cyan-400 uppercase tracking-[0.28em] mb-4">
+          <span className="inline-block text-[0.6rem] sm:text-[0.65rem] font-mono text-cyan-400 uppercase tracking-[0.25em] mb-3">
             Predictive Intelligence Platform
           </span>
         </motion.div>
 
         {/* Brand name */}
         <motion.div {...fadeUp(0.38)}>
-          <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-none">
-            <span className="text-white">Terra</span>
-            <span className="text-cyan-400">Mind</span>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-none">
+            <span className="text-white">Terra</span><span className="text-cyan-400">Mind</span>
           </h1>
-          <p className="text-sm text-white/40 font-light tracking-[0.22em] uppercase mt-1.5">
-            Analytics
-          </p>
+          <p className="text-xs sm:text-sm text-white/38 font-light tracking-[0.22em] uppercase mt-1.5">Analytics</p>
         </motion.div>
 
         {/* Tagline */}
-        <motion.p
-          {...fadeUp(0.50)}
-          className="text-white/55 text-sm sm:text-[0.9rem] max-w-xl mt-5 leading-relaxed"
-        >
+        <motion.p {...fadeUp(0.50)} className="text-white/52 text-xs sm:text-sm max-w-lg mt-4 leading-relaxed px-2">
           Turning public data into proactive waste decisions.{" "}
-          <span className="text-white/35">
-            Predictive surge intelligence for Sri Lanka's municipal councils — powered by Hybrid AI.
-          </span>
+          <span className="text-white/32">Predictive surge intelligence for Sri Lanka's municipal councils — powered by Hybrid AI.</span>
         </motion.p>
 
         {/* Feature pills */}
-        <motion.div {...fadeUp(0.62)} className="flex flex-wrap justify-center gap-2 mt-6">
+        <motion.div {...fadeUp(0.62)} className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mt-5">
           {[
             { icon: Zap, label: "Gemini AI Engine" },
             { icon: AlertTriangle, label: "Real-time Surge Alerts" },
             { icon: Globe, label: "330+ Local Authorities" },
           ].map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="flex items-center gap-2 text-[0.68rem] font-mono px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/45 backdrop-blur-sm"
-            >
-              <Icon className="h-3 w-3 text-cyan-400" />
+            <div key={label} className="flex items-center gap-1.5 text-[0.63rem] font-mono px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/42 backdrop-blur-sm">
+              <Icon className="h-2.5 w-2.5 text-cyan-400" />
               {label}
             </div>
           ))}
         </motion.div>
 
-        {/* Get Started CTA */}
-        <motion.div {...fadeUp(0.75)} className="mt-8">
+        {/* CTA */}
+        <motion.div {...fadeUp(0.74)} className="mt-7">
           <motion.button
             onClick={() => navigate("/dashboard")}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.96 }}
-            className="group relative flex items-center gap-3 px-9 py-4 rounded-xl font-semibold text-[0.95rem] overflow-hidden cursor-pointer"
-            style={{
-              background: "linear-gradient(135deg, #06b6d4 0%, #0891b2 55%, #0e7490 100%)",
-              color: "#fff",
-              boxShadow: "0 0 28px rgba(6,182,212,0.35)",
-            }}
+            className="group relative flex items-center gap-2.5 px-7 sm:px-9 py-3.5 sm:py-4 rounded-xl font-semibold text-sm overflow-hidden cursor-pointer"
+            style={{ background: "linear-gradient(135deg, #06b6d4 0%, #0891b2 55%, #0e7490 100%)", color: "#fff", boxShadow: "0 0 26px rgba(6,182,212,0.32)" }}
           >
-            <motion.span
-              className="absolute inset-0 bg-white/15"
-              initial={{ x: "-100%" }}
-              whileHover={{ x: "200%" }}
-              transition={{ duration: 0.45 }}
-            />
+            <motion.span className="absolute inset-0 bg-white/15" initial={{ x: "-100%" }} whileHover={{ x: "200%" }} transition={{ duration: 0.42 }} />
             <span className="relative z-10">Get Started</span>
             <ArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover:translate-x-1" />
           </motion.button>
         </motion.div>
       </div>
 
-      {/* ── Zone risk ticker — bottom ── */}
-      <motion.div
-        {...fadeIn(1.0)}
-        className="absolute bottom-7 left-0 right-0 px-6"
-        style={{ zIndex: 10 }}
-      >
-        <p className="text-[0.58rem] font-mono text-white/25 uppercase tracking-[0.22em] text-center mb-2.5">
-          Live Risk Intelligence — Colombo Zones
-        </p>
+      {/* Zone ticker — hidden on very small screens */}
+      <motion.div {...fadeIn(1.0)} className="absolute bottom-5 sm:bottom-7 left-0 right-0 px-4 sm:px-6 hidden sm:block" style={{ zIndex: 10 }}>
+        <p className="text-[0.55rem] font-mono text-white/22 uppercase tracking-[0.2em] text-center mb-2">Live Risk Intelligence — Colombo Zones</p>
         <div className="flex flex-wrap justify-center gap-1.5">
           {ZONES.map(({ zone, risk, color, border }, i) => (
             <motion.div
               key={zone}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 1.05 + i * 0.07 }}
-              className={`flex items-center gap-1.5 text-[0.65rem] font-mono border ${border} bg-black/30 rounded px-2.5 py-1 backdrop-blur-sm`}
+              transition={{ duration: 0.28, delay: 1.05 + i * 0.06 }}
+              className={`flex items-center gap-1 text-[0.62rem] font-mono border ${border} bg-black/30 rounded px-2 py-0.5 backdrop-blur-sm`}
             >
-              <span className={`font-bold ${color}`}>⬥</span>
+              <span className={`font-bold ${color} text-[0.55rem]`}>⬥</span>
               <span className={`font-semibold ${color}`}>{risk}</span>
-              <span className="text-white/35">{zone}</span>
+              <span className="text-white/30">{zone}</span>
             </motion.div>
           ))}
         </div>
